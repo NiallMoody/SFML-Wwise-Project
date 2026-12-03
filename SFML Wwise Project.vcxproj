@@ -111,6 +111,9 @@
       <AdditionalLibraryDirectories>SFML-3.1.0\lib;C:\Audiokinetic\Wwise2025.1.11.9262\SDK\x64_vc170\Debug\lib;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
       <AdditionalDependencies>sfml-graphics-d.lib;sfml-window-d.lib;sfml-system-d.lib;AkSoundEngine.lib;AkMemoryMgr.lib;AkStreamMgr.lib;AkSpatialAudio.lib;AkVorbisDecoder.lib;AkOpusDecoder.lib;CommunicationCentral.lib;wsock32.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
+    <PostBuildEvent>
+      <Command>xcopy /y "$(ProjectDir)\SFML-3.1.0\bin\*.dll" "$(OutDir)"</Command>
+    </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
     <ClCompile>
@@ -129,6 +132,9 @@
       <AdditionalLibraryDirectories>SFML-3.1.0\lib;C:\Audiokinetic\Wwise2025.1.11.9262\SDK\x64_vc170\Release\lib;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
       <AdditionalDependencies>sfml-graphics.lib;sfml-window.lib;sfml-system.lib;AkSoundEngine.lib;AkMemoryMgr.lib;AkStreamMgr.lib;AkSpatialAudio.lib;AkVorbisDecoder.lib;AkOpusDecoder.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
+    <PostBuildEvent>
+      <Command>xcopy /y "$(ProjectDir)/SFML-3.1.0/bin/*.dll" "$(OutDir)"</Command>
+    </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="main.cpp" />
