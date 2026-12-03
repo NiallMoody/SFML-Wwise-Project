@@ -9,7 +9,7 @@ may use this file in accordance with the end user license agreement provided
 with the software or, alternatively, in accordance with the terms contained in a
 written agreement between you and Audiokinetic Inc.
 
-  Copyright (c) 2025 Audiokinetic Inc.
+  Copyright (c) 2026 Audiokinetic Inc.
 *******************************************************************************/
 //////////////////////////////////////////////////////////////////////
 //
@@ -74,12 +74,13 @@ AKRESULT CAkDefaultIOHookDeferred::Init(
 
 void CAkDefaultIOHookDeferred::Term()
 {
+	// Destroy the device first. This will gracefully terminate any ongoing I/O tasks.
+	AK::StreamMgr::DestroyDevice(m_deviceID);
+
 	CAkMultipleFileLocation::Term();
 
 	if ( AK::StreamMgr::GetFileLocationResolver() == this )
 		AK::StreamMgr::SetFileLocationResolver( NULL );
-	
-	AK::StreamMgr::DestroyDevice( m_deviceID );
 }
 
 AkFileDesc* CAkDefaultIOHookDeferred::CreateDescriptor(const AkFileDesc* in_pCopy)

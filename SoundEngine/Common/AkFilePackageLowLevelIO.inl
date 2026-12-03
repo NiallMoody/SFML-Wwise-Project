@@ -9,7 +9,7 @@ may use this file in accordance with the end user license agreement provided
 with the software or, alternatively, in accordance with the terms contained in a
 written agreement between you and Audiokinetic Inc.
 
-  Copyright (c) 2025 Audiokinetic Inc.
+  Copyright (c) 2026 Audiokinetic Inc.
 *******************************************************************************/
 //////////////////////////////////////////////////////////////////////
 //
@@ -72,6 +72,7 @@ void CAkFilePackageLowLevelIO<T_LLIOHOOK,T_PACKAGE>::Term()
 	m_packages.Term();
 	if ( m_bRegisteredToLangChg )
 		AK::StreamMgr::RemoveLanguageChangeObserver( this );
+	m_bRegisteredToLangChg = false;
 	T_LLIOHOOK::Term();
 }
 
@@ -452,7 +453,6 @@ AKRESULT CAkFilePackageLowLevelIO<T_LLIOHOOK,T_PACKAGE>::_LoadFilePackage(
 		if ( in_reader.Read( pFilePackageHeader+uHeaderReadOffset, uHeaderSize, uSizeRead, in_readerPriority ) != AK_Success
 			|| uSizeRead < uHeaderSize )
 		{
-			AKASSERT( !"Could not read file package" );
 			out_pPackage->Release();
 			return AK_Fail;
 		}

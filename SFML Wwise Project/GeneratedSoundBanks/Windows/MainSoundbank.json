@@ -3,14 +3,14 @@
   "Platform": "Windows",
   "BasePlatform": "Windows",
   "SchemaVersion": "16",
-  "SoundBankVersion": "154",
+  "SoundBankVersion": "172",
   "SoundBanks": [
    {
     "Id": "534561221",
     "Type": "User",
     "GUID": "{BCA03C79-C237-41A9-83FF-0657CAD6FB11}",
     "Language": "SFX",
-    "Hash": "{80C8E99B-E436-B48F-6754-CEE44B4195FA}",
+    "Hash": "{BAD1AB96-7E10-6C1F-8B7D-572D89E26C72}",
     "ObjectPath": "\\SoundBanks\\Default Work Unit\\MainSoundbank",
     "ShortName": "MainSoundbank",
     "Path": "MainSoundbank.bnk",
@@ -40,6 +40,6 @@
     ]
    }
   ],
-  "FileHash": "{129247E3-C5D4-A72A-D844-844DF5B46234}"
+  "FileHash": "{6BFCD5B8-D53D-00A2-7327-DBF943DB868F}"
  }
 }

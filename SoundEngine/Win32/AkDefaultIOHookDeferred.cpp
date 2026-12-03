@@ -9,7 +9,7 @@ may use this file in accordance with the end user license agreement provided
 with the software or, alternatively, in accordance with the terms contained in a
 written agreement between you and Audiokinetic Inc.
 
-  Copyright (c) 2025 Audiokinetic Inc.
+  Copyright (c) 2026 Audiokinetic Inc.
 *******************************************************************************/
 //////////////////////////////////////////////////////////////////////
 //
@@ -39,10 +39,10 @@ written agreement between you and Audiokinetic Inc.
 //
 //////////////////////////////////////////////////////////////////////
 
-#include "stdafx.h"
-#include "AkDefaultIOHookDeferred.h"
+#include "../Win32/stdafx.h"
+#include "../Win32/AkDefaultIOHookDeferred.h"
 #include <AK/SoundEngine/Common/AkMemoryMgr.h>
-#include "AkFileHelpers.h"
+#include "../Win32/AkFileHelpers.h"
 
 
 // Device info.
@@ -79,12 +79,14 @@ AKRESULT CAkDefaultIOHookDeferred::Init(
 
 void CAkDefaultIOHookDeferred::Term()
 {
+	// Destroy the device first. This will gracefully terminate any ongoing I/O tasks.
+	AK::StreamMgr::DestroyDevice(m_deviceID);
+
 	CAkMultipleFileLocation::Term();
 
 	if ( AK::StreamMgr::GetFileLocationResolver() == this )
 		AK::StreamMgr::SetFileLocationResolver( NULL );
 
-	AK::StreamMgr::DestroyDevice( m_deviceID );
 	m_pool.Term();
 }
 
@@ -165,6 +167,9 @@ AKRESULT CAkDefaultIOHookDeferred::Open(const AkFileOpenData& in_FileOpen, AkFil
 	return eResult;
 }
 
+//Temporary! Debugging tool to track elusive StreamMgr hang.
+DWORD g_eDebugReadError = ERROR_SUCCESS;
+
 // Reads data from a file (asynchronous overload).
 void CAkDefaultIOHookDeferred::Read(
 	AkFileDesc &			in_fileDesc,        // File descriptor.
@@ -200,12 +205,15 @@ void CAkDefaultIOHookDeferred::Read(
 #ifndef AK_SUPPORT_THREADS
 	m_bWaitForAsyncIO = true;
 #endif
+	::SetLastError(ERROR_SUCCESS);
     if ( ::ReadFileEx( in_fileDesc.hFile,
                       io_transferInfo.pBuffer,
                       io_transferInfo.uBufferSize,
                       pOverlapped,
 					  CAkDefaultIOHookDeferred::FileIOCompletionRoutine ) )
 	{
+		g_eDebugReadError = ::GetLastError();
+		AKASSERT(g_eDebugReadError == ERROR_SUCCESS);
 #ifndef AK_SUPPORT_THREADS
 		while (m_bWaitForAsyncIO)
 		{

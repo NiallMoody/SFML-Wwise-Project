@@ -9,7 +9,7 @@ may use this file in accordance with the end user license agreement provided
 with the software or, alternatively, in accordance with the terms contained in a
 written agreement between you and Audiokinetic Inc.
 
-  Copyright (c) 2025 Audiokinetic Inc.
+  Copyright (c) 2026 Audiokinetic Inc.
 *******************************************************************************/
 
 #include "../Win32/stdafx.h"
@@ -33,6 +33,7 @@ namespace JobWorkerMgr
 	struct WorkerState
 	{
 		AkThread workerThread;
+		AkThreadProperties workerThreadProperties;
 		AkUInt32 uExecutionTimeUSec;
 		AkUInt32 uWorkerIndex;
 		volatile bool bKeepThreadAlive;
@@ -43,6 +44,14 @@ namespace JobWorkerMgr
 	InitSettings g_settings;
 	JobTypeQueue g_jobTypeQueue;
 	bool g_bIsInitialized = false;
+
+	inline void GetWorkerThreadProps(AkThreadProperties& out_threadProps, int workerIdx)
+	{
+		if (g_settings.arThreadWorkerProperties)
+			out_threadProps =  g_settings.arThreadWorkerProperties[workerIdx];
+		else
+			AKPLATFORM::AkGetDefaultHighPriorityThreadProperties(out_threadProps);
+	}
 
 	// Example function that should be provided by game runtime to signal execution of a job.
 	// This signals to one of the worker threads that a job is available for execution, and should be woken up
@@ -63,6 +72,7 @@ namespace JobWorkerMgr
 	AK_DECLARE_THREAD_ROUTINE(JobWorkerThread)
 	{
 		WorkerState& workerState = *AK_GET_THREAD_ROUTINE_PARAMETER_PTR(WorkerState);
+		AK_THREAD_INIT_CODE(workerState.workerThreadProperties);
 
 		AK_INSTRUMENT_THREAD_START("AK::JobWorkerMgr::Thread");
 		AK::MemoryMgr::InitForThread();
@@ -183,23 +193,24 @@ namespace JobWorkerMgr
 			return ret;
 		}
 
-		AkThreadProperties defaultThreadProps;
-		AKPLATFORM::AkGetDefaultHighPriorityThreadProperties(defaultThreadProps);
 		WorkerState* pNextWorkerState = g_arWorkerThreadStates;
 		for (AkUInt32 workerIdx = 0; workerIdx < uNumWorkerThreads; ++workerIdx)
 		{
+			GetWorkerThreadProps(pNextWorkerState->workerThreadProperties, workerIdx);
+
 			pNextWorkerState->uExecutionTimeUSec = in_implInitSettings.uExecutionTimeUSec;
 			pNextWorkerState->bKeepThreadAlive = true;
 			pNextWorkerState->uWorkerIndex = workerIdx;
 
 			char threadName[32];
-			snprintf(threadName, 32, "AK::JobWorkerMgr::Thread-%d", workerIdx);
+			snprintf(threadName, 32, "AK::Worker-%d", workerIdx);
 			AKPLATFORM::AkCreateThread(
 				JobWorkerThread,
 				pNextWorkerState,
-				in_implInitSettings.arThreadWorkerProperties ? in_implInitSettings.arThreadWorkerProperties[workerIdx] : defaultThreadProps,
+				pNextWorkerState->workerThreadProperties,
 				&pNextWorkerState->workerThread,
-				threadName);
+				threadName,
+				nullptr);
 
 			if (!AKPLATFORM::AkIsValidThread(&pNextWorkerState->workerThread))
 			{
@@ -229,7 +240,7 @@ namespace JobWorkerMgr
 			for (AkUInt32 i = 0; i < g_settings.uNumWorkerThreads; ++i)
 			{
 				AKPLATFORM::AkWaitForSingleThread(&g_arWorkerThreadStates[i].workerThread);
-				AKPLATFORM::AkCloseThread(&g_arWorkerThreadStates[i].workerThread);
+				AKPLATFORM::AkCloseThread(&g_arWorkerThreadStates[i].workerThread, nullptr);
 			}
 
 			AKPLATFORM::AkDestroySemaphore(g_semaphore);

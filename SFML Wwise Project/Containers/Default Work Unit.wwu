@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<WwiseDocument Type="WorkUnit" ID="{5E89A391-8B09-4F67-959D-0CD33D6B5A3B}" SchemaVersion="123">
-	<AudioObjects>
+<WwiseDocument Type="WorkUnit" ID="{5E89A391-8B09-4F67-959D-0CD33D6B5A3B}" SchemaVersion="133">
+	<Containers>
 		<WorkUnit Name="Default Work Unit" ID="{5E89A391-8B09-4F67-959D-0CD33D6B5A3B}" PersistMode="Standalone">
 			<ChildrenList>
 				<Sound Name="Loop" ID="{804BF16A-6F33-4BDA-93B6-FDA7BAF0B83D}" ShortID="994189043">
@@ -30,5 +30,5 @@
 				</Sound>
 			</ChildrenList>
 		</WorkUnit>
-	</AudioObjects>
+	</Containers>
 </WwiseDocument>

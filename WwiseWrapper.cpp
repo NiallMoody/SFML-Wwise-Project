@@ -2,13 +2,16 @@
 
 #include <cassert>
 
-#include <AK/SoundEngine/Common/AkMemoryMgr.h>					// Memory Manager interface
-#include <AK/SoundEngine/Common/AkMemoryMgrModule.h>			// Default memory manager
-#include <AK/SoundEngine/Common/IAkStreamMgr.h>                 // Streaming Manager
-#include <AK/Tools/Common/AkPlatformFuncs.h>                    // Thread defines
-#include <AK/SoundEngine/Common/AkSoundEngine.h>				// Sound engine
-#include <AK/MusicEngine/Common/AkMusicEngine.h>				// Music engine
-#include <AK/SpatialAudio/Common/AkSpatialAudio.h>              // Spatial Audio
+#include <AK/SoundEngine/Common/AkMemoryMgr.h>			// Memory Manager interface
+#include <AK/SoundEngine/Common/AkMemoryMgrModule.h>	// Default memory manager
+#include <AK/SoundEngine/Common/IAkStreamMgr.h>			// Streaming Manager
+#include <AK/Tools/Common/AkPlatformFuncs.h>			// Thread defines
+#include <AK/SoundEngine/Common/AkSoundEngine.h>		// Sound engine
+#include <AK/SpatialAudio/Common/AkSpatialAudio.h>		// Spatial Audio
+
+//Register audio codec libraries with the following includes
+#include <AK/Plugin/AkVorbisDecoderFactory.h>
+#include <AK/Plugin/AkOpusDecoderFactory.h>
 
 // Include for communication between Wwise and the game -- Not needed in the release version
 #ifndef AK_OPTIMIZED
@@ -41,7 +44,7 @@ bool WwiseWrapper::initSoundEngine(const std::wstring& soundbankPath,
 	AkStreamMgrSettings stmSettings;
 	AK::StreamMgr::GetDefaultSettings(stmSettings);
 
-	// Customize the Stream Manager settings here.
+	// -- Customize the Stream Manager settings here --
 
 	if (!AK::StreamMgr::Create(stmSettings))
 	{
@@ -54,7 +57,7 @@ bool WwiseWrapper::initSoundEngine(const std::wstring& soundbankPath,
 	AkDeviceSettings deviceSettings;
 	AK::StreamMgr::GetDefaultDeviceSettings(deviceSettings);
 
-	// Customize the streaming device settings here.
+	// -- Customize the streaming device settings here --
 
 	// CAkFilePackageLowLevelIODeferred::Init() creates a streaming device
 	// in the Stream Manager, and registers itself as the File Location Resolver.
@@ -74,16 +77,6 @@ bool WwiseWrapper::initSoundEngine(const std::wstring& soundbankPath,
 	if (AK::SoundEngine::Init(&initSettings, &platformInitSettings) != AK_Success)
 	{
 		assert(!"Could not initialize the Sound Engine.");
-		return false;
-	}
-
-	//Setup the Music Engine.
-	AkMusicSettings musicInit;
-	AK::MusicEngine::GetDefaultInitSettings(musicInit);
-
-	if (AK::MusicEngine::Init(&musicInit) != AK_Success)
-	{
-		assert(!"Could not initialize the Music Engine.");
 		return false;
 	}
 
@@ -142,9 +135,6 @@ void WwiseWrapper::terminateSoundEngine()
 	// Terminate Communication Services
 	AK::Comm::Term();
 #endif // AK_OPTIMIZED
-
-	//Terminate the music engine.
-	AK::MusicEngine::Term();
 
 	// Terminate the sound engine
 	AK::SoundEngine::Term();

@@ -3,7 +3,7 @@
   "Project": {
    "Name": "SFML Wwise Project",
    "GUID": "{738E5D67-A95D-4AD2-A934-7092654F0D87}",
-   "Generator": "2024.1.8.8898"
+   "Generator": "2025.1.11.9262"
   },
   "CacheRoot": "../.cache",
   "Platforms": [
@@ -24,6 +24,6 @@
     "UseAsStandIn": "true"
    }
   ],
-  "FileHash": "{6ED71B4F-F41F-9E6A-6C9C-B9076CDCA37A}"
+  "FileHash": "{886F6113-2198-7087-FEAC-3923A7A837BF}"
  }
 }
