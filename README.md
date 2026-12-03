@@ -19,7 +19,7 @@ may need to update the header and library search paths in the project settings
 to point to your SFML and Wwise SDK installations. The project assumes that SFML
 is installed two folders down from the project folder (`../../`).
 
-The project is built for **SFML 3.0.2** and **Wwise 2025.1.11.9262**.
+The project is built for **SFML 3.1.0** (included) and **Wwise 2025.1.11.9262**.
 
 ## Visual Studio Project Settings
 Setting up your Visual Studio project to work with Wwise is similar to using any
@@ -49,3 +49,9 @@ By default, Wwise expects you to implement a lot of file I/O and memory handling
 yourself. Audiokinetic provide a reference implementation however. These files
 are included in the **SoundEngine** folder. Note that you must include the files
 in the **SoundEngine** folder if you are adding Wwise to a separate project.
+
+## A note about the included SFML
+A copy of SFML 3.1.0 is included in the repository to simplify building the
+project, but note that some binary files have been excluded to keep the size of
+the repository down. Specifically there are no .pdb files included for the SFML
+libraries, and SFML's audio and networking components are not included.
