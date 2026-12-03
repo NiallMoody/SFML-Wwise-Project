@@ -55,3 +55,7 @@ A copy of SFML 3.1.0 is included in the repository to simplify building the
 project, but note that some binary files have been excluded to keep the size of
 the repository down. Specifically there are no .pdb files included for the SFML
 libraries, and SFML's audio and networking components are not included.
+
+Note also that the visual studio project includes a Post-Build Event to copy the
+SFML dlls from SFML-3.1.0/bin to the output directory. These dlls are necessary
+to run the executable produced by this project.
